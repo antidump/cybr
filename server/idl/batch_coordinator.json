@@ -1,0 +1,160 @@
+{
+  "address": "Cxajg3f3QNHXLqD1w5yYCMN4V7BsQKXE2LAnEPH73F8S",
+  "metadata": {
+    "name": "batch_coordinator",
+    "version": "1.0.0",
+    "spec": "0.1.0",
+    "description": "Zephyra Batch Coordinator Program - Coordinate multiple transactions"
+  },
+  "docs": [
+    "Zephyra Batch Coordinator Program",
+    "Coordinate multiple transactions for efficient execution"
+  ],
+  "instructions": [
+    {
+      "name": "add_to_batch",
+      "docs": ["Add transaction to batch"],
+      "discriminator": [36, 130, 236, 47, 205, 2, 252, 197],
+      "accounts": [
+        {
+          "name": "batch_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [98, 97, 116, 99, 104] },
+              { "kind": "account", "path": "authority" },
+              { "kind": "account", "path": "batch_account.created_at", "account": "Batch" }
+            ]
+          }
+        },
+        {
+          "name": "transaction_account",
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [116, 114, 97, 110, 115, 97, 99, 116, 105, 111, 110] },
+              { "kind": "account", "path": "transaction_account.owner", "account": "Transaction" },
+              { "kind": "arg", "path": "transaction_id" }
+            ]
+          }
+        },
+        { "name": "authority", "signer": true },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "batch_id", "type": { "array": ["u8", 32] } },
+        { "name": "transaction_id", "type": { "array": ["u8", 32] } }
+      ]
+    },
+    {
+      "name": "create_batch",
+      "docs": ["Create new batch"],
+      "discriminator": [159, 198, 248, 43, 248, 31, 235, 86],
+      "accounts": [
+        {
+          "name": "batch_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [98, 97, 116, 99, 104] },
+              { "kind": "account", "path": "authority" },
+              { "kind": "arg", "path": "timestamp" }
+            ]
+          }
+        },
+        { "name": "payer", "writable": true, "signer": true },
+        { "name": "authority" },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "timestamp", "type": "i64" }
+      ],
+      "returns": { "array": ["u8", 32] }
+    },
+    {
+      "name": "execute_batch",
+      "docs": ["Execute batch"],
+      "discriminator": [112, 159, 211, 51, 238, 70, 212, 60],
+      "accounts": [
+        {
+          "name": "batch_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [98, 97, 116, 99, 104] },
+              { "kind": "account", "path": "authority" },
+              { "kind": "account", "path": "batch_account.created_at", "account": "Batch" }
+            ]
+          }
+        },
+        { "name": "authority" }
+      ],
+      "args": [
+        { "name": "batch_id", "type": { "array": ["u8", 32] } }
+      ],
+      "returns": { "defined": { "name": "BatchExecutionResult" } }
+    },
+    {
+      "name": "get_batch_status",
+      "docs": ["Get batch status"],
+      "discriminator": [21, 4, 124, 0, 186, 229, 1, 166],
+      "accounts": [
+        {
+          "name": "batch_account",
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [98, 97, 116, 99, 104] },
+              { "kind": "account", "path": "authority" },
+              { "kind": "account", "path": "batch_account.created_at", "account": "Batch" }
+            ]
+          }
+        },
+        { "name": "authority" }
+      ],
+      "args": [
+        { "name": "batch_id", "type": { "array": ["u8", 32] } }
+      ],
+      "returns": { "defined": { "name": "BatchStatus" } }
+    }
+  ],
+  "accounts": [
+    { "name": "batch", "discriminator": [156, 194, 70, 44, 22, 88, 137, 44] },
+    { "name": "transaction", "discriminator": [11, 24, 174, 129, 203, 117, 242, 23] }
+  ],
+  "events": [
+    { "name": "BatchCreated", "discriminator": [231, 92, 210, 203, 2, 59, 109, 234] },
+    { "name": "BatchExecuted", "discriminator": [77, 214, 111, 72, 17, 177, 106, 126] },
+    { "name": "TransactionAddedToBatch", "discriminator": [200, 119, 66, 168, 228, 141, 118, 230] }
+  ],
+  "errors": [
+    { "code": 6000, "name": "BatchFull", "msg": "Batch is full" },
+    { "code": 6001, "name": "BatchNotFound", "msg": "Batch not found" },
+    { "code": 6002, "name": "InvalidBatchStatus", "msg": "Invalid batch status" }
+  ],
+  "types": [
+    {
+      "name": "BatchStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          { "name": "Pending" },
+          { "name": "Processing" },
+          { "name": "Completed" },
+          { "name": "Failed" }
+        ]
+      }
+    },
+    {
+      "name": "BatchExecutionResult",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "batch_id", "type": { "array": ["u8", 32] } },
+          { "name": "successful_txs", "type": "u32" },
+          { "name": "failed_txs", "type": "u32" },
+          { "name": "total_savings", "type": "u64" },
+          { "name": "execution_time_ms", "type": "u32" }
+        ]
+      }
+    }
+  ]
+}

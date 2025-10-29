@@ -1,0 +1,286 @@
+{
+  "address": "835NApE56thzrECSzQnBiEGgwDpgHbeMxw9xPWHZcsEj",
+  "metadata": {
+    "name": "zephyra_protection_manager",
+    "version": "1.0.0",
+    "spec": "0.1.0",
+    "description": "Zephyra Protection Manager Program - Central coordinator for MEV protection"
+  },
+  "docs": [
+    "Zephyra Protection Manager Program",
+    "Central coordinator for MEV protection and transaction management"
+  ],
+  "instructions": [
+    {
+      "name": "complete_transaction",
+      "docs": ["Complete transaction execution"],
+      "discriminator": [34, 152, 198, 211, 120, 165, 66, 161],
+      "accounts": [
+        {
+          "name": "protection_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112, 114, 111, 116, 101, 99, 116, 105, 111, 110] },
+              { "kind": "account", "path": "protection_account.owner", "account": "ProtectionAccount" }
+            ]
+          }
+        },
+        {
+          "name": "transaction_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [116, 114, 97, 110, 115, 97, 99, 116, 105, 111, 110] },
+              { "kind": "account", "path": "protection_account.owner", "account": "ProtectionAccount" },
+              { "kind": "arg", "path": "transaction_id" }
+            ]
+          }
+        }
+      ],
+      "args": [
+        { "name": "transaction_id", "type": { "array": ["u8", 32] } },
+        { "name": "output_amount", "type": "u64" },
+        { "name": "proof_hash", "type": { "array": ["u8", 32] } }
+      ]
+    },
+    {
+      "name": "get_transaction_status",
+      "docs": ["Get transaction status"],
+      "discriminator": [13, 80, 39, 180, 172, 126, 144, 171],
+      "accounts": [
+        {
+          "name": "protection_account",
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112, 114, 111, 116, 101, 99, 116, 105, 111, 110] },
+              { "kind": "account", "path": "protection_account.owner", "account": "ProtectionAccount" }
+            ]
+          }
+        },
+        {
+          "name": "transaction_account",
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [116, 114, 97, 110, 115, 97, 99, 116, 105, 111, 110] },
+              { "kind": "account", "path": "protection_account.owner", "account": "ProtectionAccount" },
+              { "kind": "arg", "path": "transaction_id" }
+            ]
+          }
+        }
+      ],
+      "args": [
+        { "name": "transaction_id", "type": { "array": ["u8", 32] } }
+      ],
+      "returns": { "defined": { "name": "TransactionStatus" } }
+    },
+    {
+      "name": "initialize_protection",
+      "docs": ["Initialize protection account for user"],
+      "discriminator": [55, 42, 9, 214, 118, 193, 158, 173],
+      "accounts": [
+        {
+          "name": "protection_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112, 114, 111, 116, 101, 99, 116, 105, 111, 110] },
+              { "kind": "arg", "path": "wallet_address" }
+            ]
+          }
+        },
+        { "name": "payer", "writable": true, "signer": true },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "wallet_address", "type": "pubkey" }
+      ]
+    },
+    {
+      "name": "submit_transaction",
+      "docs": ["Submit transaction for protection"],
+      "discriminator": [190, 55, 234, 225, 113, 191, 28, 62],
+      "accounts": [
+        {
+          "name": "protection_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112, 114, 111, 116, 101, 99, 116, 105, 111, 110] },
+              { "kind": "account", "path": "protection_account.owner", "account": "ProtectionAccount" }
+            ]
+          }
+        },
+        { "name": "transaction_account", "writable": true },
+        { "name": "payer", "writable": true, "signer": true },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "input_token", "type": "pubkey" },
+        { "name": "output_token", "type": "pubkey" },
+        { "name": "input_amount", "type": "u64" },
+        { "name": "_min_output_amount", "type": "u64" }
+      ],
+      "returns": { "array": ["u8", 32] }
+    },
+    {
+      "name": "update_risk_analysis",
+      "docs": ["Update transaction with AI risk analysis results"],
+      "discriminator": [168, 68, 140, 173, 163, 45, 124, 62],
+      "accounts": [
+        {
+          "name": "protection_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112, 114, 111, 116, 101, 99, 116, 105, 111, 110] },
+              { "kind": "account", "path": "protection_account.owner", "account": "ProtectionAccount" }
+            ]
+          }
+        },
+        {
+          "name": "transaction_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [116, 114, 97, 110, 115, 97, 99, 116, 105, 111, 110] },
+              { "kind": "account", "path": "protection_account.owner", "account": "ProtectionAccount" },
+              { "kind": "arg", "path": "transaction_id" }
+            ]
+          }
+        }
+      ],
+      "args": [
+        { "name": "transaction_id", "type": { "array": ["u8", 32] } },
+        { "name": "risk_score", "type": "u8" },
+        { "name": "mev_detected", "type": "bool" }
+      ]
+    },
+    {
+      "name": "update_settings",
+      "docs": ["Update protection settings"],
+      "discriminator": [81, 166, 51, 213, 158, 84, 157, 108],
+      "accounts": [
+        {
+          "name": "protection_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [112, 114, 111, 116, 101, 99, 116, 105, 111, 110] },
+              { "kind": "account", "path": "protection_account.owner", "account": "ProtectionAccount" }
+            ]
+          }
+        },
+        { "name": "payer", "writable": true, "signer": true }
+      ],
+      "args": [
+        { "name": "max_slippage", "type": "u16" },
+        { "name": "max_mev_risk", "type": "u8" }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "protectionAccount",
+      "discriminator": [156, 194, 70, 44, 22, 88, 137, 44],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "owner", "type": "pubkey" },
+          { "name": "totalTransactions", "type": "u64" },
+          { "name": "totalSavings", "type": "u64" },
+          { "name": "mevAttacksBlocked", "type": "u32" },
+          { "name": "settings", "type": { "defined": { "name": "ProtectionSettings" } } }
+        ]
+      }
+    },
+    {
+      "name": "transaction",
+      "discriminator": [11, 24, 174, 129, 203, 117, 242, 23],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "id", "type": { "array": ["u8", 32] } },
+          { "name": "owner", "type": "pubkey" },
+          { "name": "inputToken", "type": "pubkey" },
+          { "name": "outputToken", "type": "pubkey" },
+          { "name": "inputAmount", "type": "u64" },
+          { "name": "outputAmount", "type": "u64" },
+          { "name": "riskScore", "type": "u8" },
+          { "name": "selectedRoute", "type": { "defined": { "name": "DEX" } } },
+          { "name": "status", "type": { "defined": { "name": "TransactionStatus" } } },
+          { "name": "proofHash", "type": { "array": ["u8", 32] } },
+          { "name": "batchId", "type": { "option": { "array": ["u8", 32] } } },
+          { "name": "createdAt", "type": "i64" },
+          { "name": "completedAt", "type": { "option": "i64" } }
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "MEVDetected",
+      "discriminator": [213, 228, 156, 71, 254, 209, 203, 213]
+    },
+    {
+      "name": "ProtectionInitialized",
+      "discriminator": [194, 142, 164, 119, 101, 247, 177, 123]
+    },
+    {
+      "name": "SettingsUpdated",
+      "discriminator": [69, 108, 134, 75, 123, 124, 159, 37]
+    },
+    {
+      "name": "TransactionCompleted",
+      "discriminator": [140, 227, 161, 34, 166, 166, 65, 152]
+    },
+    {
+      "name": "TransactionSubmitted",
+      "discriminator": [199, 83, 78, 248, 182, 156, 87, 19]
+    }
+  ],
+  "errors": [
+    { "code": 6000, "name": "InvalidTransactionId", "msg": "Invalid transaction ID" },
+    { "code": 6001, "name": "InvalidSlippage", "msg": "Invalid slippage value" },
+    { "code": 6002, "name": "InvalidRiskScore", "msg": "Invalid risk score" }
+  ],
+  "types": [
+    {
+      "name": "DEX",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          { "name": "Jupiter" },
+          { "name": "Raydium" },
+          { "name": "Orca" }
+        ]
+      }
+    },
+    {
+      "name": "ProtectionSettings",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "max_slippage_bps", "type": "u16" },
+          { "name": "max_mev_risk_score", "type": "u8" },
+          { "name": "auto_execute", "type": "bool" },
+          { "name": "batch_enabled", "type": "bool" }
+        ]
+      }
+    },
+    {
+      "name": "TransactionStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          { "name": "Pending" },
+          { "name": "Simulating" },
+          { "name": "Analyzing" },
+          { "name": "Executing" },
+          { "name": "Completed" },
+          { "name": "Failed" }
+        ]
+      }
+    }
+  ]
+}
